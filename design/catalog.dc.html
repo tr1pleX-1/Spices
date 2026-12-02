@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Каталог специй — Шафран и Дым</title>
+<meta name="description" content="Поиск и фильтры по 48 специям: острота, страна, цена, фасовка.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap">
+<script src="data.js"></script>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;color:#2A1A10;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;background-color:#F6EEDF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .35 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:#A8381F}a:hover{color:#C2452D}
+:focus-visible{outline:3px solid #E9A13B;outline-offset:3px}
+::selection{background:#E9A13B;color:#2A1A10}
+::-webkit-scrollbar{width:13px;height:13px}::-webkit-scrollbar-track{background:#EADBC0}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#E9A13B,#C2452D);border-radius:999px;border:3px solid #EADBC0}::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#C2452D,#8C5A33)}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#C2452D #EADBC0}}
+input[type=search]::-webkit-search-cancel-button{display:none}
+input[data-dual]{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:0;width:100%;height:30px;margin:0;background:none;pointer-events:none}
+input[data-dual]::-webkit-slider-runnable-track{height:30px;background:none}
+input[data-dual]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:2px;border-radius:50%;background:#FBF5EA;border:3px solid #C2452D;box-shadow:0 3px 8px rgba(90,50,20,.4);cursor:grab}
+input[data-dual]::-moz-range-track{background:none}
+input[data-dual]::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:#FBF5EA;border:3px solid #C2452D;cursor:grab}
+input[data-dual]:focus-visible{outline:none}
+input[data-dual]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(233,161,59,.6)}
+@keyframes sdToast{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes sdRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes sdPop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sdFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
+</style>
+</helmet>
+<dc-import name="Header" active="catalog" hint-size="100%,72px"></dc-import>
+
+<main style="padding:clamp(104px,12vw,128px) clamp(14px,4vw,40px) clamp(64px,8vw,110px);">
+  <div style="max-width:1320px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 48px;align-items:end;margin-bottom:28px;">
+      <div>
+        <p style="margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#A8381F;">Каталог</p>
+        <h1 style="margin:0;font-family:Prata, serif;font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.01em;">Все полки лавки</h1>
+      </div>
+      <div role="search" style="position:relative;">
+        <label for="sd-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Поиск по каталогу</label>
+        <span aria-hidden="true" style="position:absolute;left:20px;top:50%;width:18px;height:18px;margin-top:-11px;border:2.5px solid #8C5A33;border-radius:50%;"></span>
+        <span aria-hidden="true" style="position:absolute;left:34px;top:50%;width:8px;height:2.5px;margin-top:5px;background:#8C5A33;border-radius:2px;transform:rotate(45deg);"></span>
+        <input id="sd-search" type="search" value="{{ q }}" onChange="{{ onQ }}" placeholder="Название, вкус или страна — например, «дым» или «Индия»" autocomplete="off" style="width:100%;height:60px;padding:0 54px 0 54px;border-radius:999px;border:1.5px solid rgba(140,90,51,.4);background:#FBF5EA;font:500 16px Manrope, sans-serif;color:#2A1A10;outline:none;box-shadow:inset 0 2px 6px rgba(90,50,20,.08);" style-focus="border-color:#E9A13B;box-shadow:0 0 0 4px rgba(233,161,59,.25);">
+        <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ clearQ }}" aria-label="Очистить поиск" style="position:absolute;right:10px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:0;background:#EEDDBB;cursor:pointer;font-size:20px;color:#2A1A10;">×</button>
+        </sc-if>
+      </div>
+    </div>
+
+    <div role="group" aria-label="Категории" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+      <sc-for list="{{ catChips }}" as="c" hint-placeholder-count="9">
+        <button type="button" onClick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" style="display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 8px;border-radius:999px;cursor:pointer;font:700 14px Manrope, sans-serif;color:{{ c.fg }};background:{{ c.bg }};border:1.5px solid {{ c.border }};transition:background .2s,color .2s;">
+          <span style="width:28px;height:28px;border-radius:50%;background:#FBF5EA;display:grid;place-items:center;"><span aria-hidden="true" style="display:block;background:url('{{ c.icon }}') center/contain no-repeat;width:20px;height:20px;"></span></span>{{ c.name }}<span style="font-weight:600;opacity:.8;">{{ c.count }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;margin-bottom:24px;border-top:1px solid rgba(140,90,51,.25);border-bottom:1px solid rgba(140,90,51,.25);">
+      <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ openFilters }}" aria-expanded="{{ filtersAria }}" aria-controls="sd-filters" style="display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #2A1A10;background:#2A1A10;color:#F6EEDF;font:800 14px Manrope, sans-serif;cursor:pointer;">Фильтры<sc-if value="{{ hasActive }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#E9A13B;color:#2A1A10;display:grid;place-items:center;font-size:12px;">{{ activeCount }}</span></sc-if></button>
+      </sc-if>
+      <p aria-live="polite" style="margin:0;font-weight:800;font-size:16px;">Найдено: {{ found }}</p>
+      <sc-if value="{{ hasActive }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ reset }}" style="border:0;background:none;padding:8px 4px;cursor:pointer;font:700 14px Manrope, sans-serif;color:#A8381F;text-decoration:underline;text-underline-offset:4px;">Сбросить всё</button>
+      </sc-if>
+      <label style="margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:#5B3A1F;">Сортировка
+        <select value="{{ sort }}" onChange="{{ onSort }}" style="height:44px;padding:0 38px 0 14px;border-radius:999px;border:1.5px solid rgba(140,90,51,.4);background:#FBF5EA url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232A1A10' stroke-width='2' fill='none'/%3E%3C/svg%3E&quot;) no-repeat right 14px center;-webkit-appearance:none;appearance:none;font:700 14px Manrope, sans-serif;color:#2A1A10;cursor:pointer;">
+          <option value="popular">Популярные</option>
+          <option value="price-asc">Цена ↑</option>
+          <option value="price-desc">Цена ↓</option>
+          <option value="rating">Рейтинг</option>
+          <option value="name">Название</option>
+        </select>
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:{{ layoutCols }};gap:32px;align-items:start;">
+      <sc-if value="{{ drawerBackdrop }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ closeFilters }}" aria-hidden="true" style="position:fixed;inset:0;z-index:94;background:rgba(42,26,16,.5);animation:sdFade .3s both;"></div>
+      </sc-if>
+      <aside id="sd-filters" ref="{{ sbRef }}" aria-label="Фильтры" style="{{ sbStyle }}">
+        <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h2 style="margin:0;font-family:Prata, serif;font-weight:400;font-size:28px;">Фильтры</h2>
+            <button type="button" onClick="{{ closeFilters }}" aria-label="Закрыть фильтры" style="width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(140,90,51,.35);background:#FBF5EA;cursor:pointer;font-size:22px;color:#2A1A10;">×</button>
+          </div>
+        </sc-if>
+
+        <fieldset style="border:0;margin:0;padding:0 0 22px;border-bottom:1px dashed rgba(140,90,51,.35);">
+          <legend style="padding:0;margin-bottom:12px;font-weight:800;font-size:15px;">Острота</legend>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;">
+            <sc-for list="{{ heatChips }}" as="h" hint-placeholder-count="6">
+              <button type="button" onClick="{{ h.toggle }}" aria-pressed="{{ h.pressed }}" aria-label="{{ h.aria }}" title="{{ h.title }}" style="height:44px;border-radius:12px;cursor:pointer;font:800 15px Manrope, sans-serif;color:{{ h.fg }};background:{{ h.bg }};border:1.5px solid {{ h.border }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;">{{ h.n }}<span aria-hidden="true" style="width:14px;height:3px;border-radius:2px;background:{{ h.dot }};"></span></button>
+            </sc-for>
+          </div>
+          <p style="margin:10px 0 0;font-size:13px;color:#6B4426;">0 — без жара, 5 — пламя</p>
+        </fieldset>
+
+        <div style="padding:22px 0;border-bottom:1px dashed rgba(140,90,51,.35);">
+          <label for="sd-country" style="display:block;margin-bottom:12px;font-weight:800;font-size:15px;">Страна</label>
+          <select id="sd-country" value="{{ country }}" onChange="{{ onCountry }}" style="width:100%;height:46px;padding:0 38px 0 14px;border-radius:12px;border:1.5px solid rgba(140,90,51,.4);background:#FBF5EA url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232A1A10' stroke-width='2' fill='none'/%3E%3C/svg%3E&quot;) no-repeat right 14px center;-webkit-appearance:none;appearance:none;font:600 15px Manrope, sans-serif;color:#2A1A10;cursor:pointer;">
+            <option value="">Все страны</option>
+            <sc-for list="{{ countries }}" as="c" hint-placeholder-count="0"><option value="{{ c.name }}">{{ c.label }}</option></sc-for>
+          </select>
+        </div>
+
+        <div style="padding:22px 0;border-bottom:1px dashed rgba(140,90,51,.35);">
+          <p id="price-label" style="margin:0 0 6px;font-weight:800;font-size:15px;">Цена за 50 г</p>
+          <p style="margin:0 0 14px;font-size:14px;font-weight:700;color:#5B3A1F;">{{ priceText }}</p>
+          <div style="position:relative;height:30px;">
+            <div aria-hidden="true" style="position:absolute;left:13px;right:13px;top:13px;height:5px;border-radius:999px;background:rgba(140,90,51,.22);">
+              <div style="position:absolute;top:0;bottom:0;left:{{ fillL }};right:{{ fillR }};border-radius:999px;background:linear-gradient(90deg,#E9A13B,#C2452D);"></div>
+            </div>
+            <input type="range" data-dual="1" min="0" max="1000" step="1" value="{{ tLo }}" onChange="{{ onLo }}" aria-label="Минимальная цена" aria-valuetext="{{ loText }}" aria-describedby="price-label">
+            <input type="range" data-dual="1" min="0" max="1000" step="1" value="{{ tHi }}" onChange="{{ onHi }}" aria-label="Максимальная цена" aria-valuetext="{{ hiText }}" aria-describedby="price-label">
+          </div>
+        </div>
+
+        <fieldset style="border:0;margin:0;padding:22px 0;">
+          <legend style="padding:0;margin-bottom:12px;font-weight:800;font-size:15px;">Отметки</legend>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <sc-for list="{{ badgeChips }}" as="b" hint-placeholder-count="3">
+              <button type="button" onClick="{{ b.toggle }}" aria-pressed="{{ b.pressed }}" style="height:40px;padding:0 16px;border-radius:999px;cursor:pointer;font:800 13px Manrope, sans-serif;letter-spacing:.08em;text-transform:uppercase;color:{{ b.fg }};background:{{ b.bg }};border:1.5px dashed {{ b.border }};">{{ b.name }}</button>
+            </sc-for>
+          </div>
+        </fieldset>
+
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:6px;">
+          <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ closeFilters }}" style="height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#E9A13B,#C2452D);color:#2A1A10;font:800 16px Manrope, sans-serif;cursor:pointer;">Показать {{ found }}</button>
+          </sc-if>
+          <button type="button" onClick="{{ reset }}" disabled="{{ noActive }}" style="height:46px;border-radius:999px;border:1.5px solid #8C5A33;background:transparent;color:#2A1A10;font:700 15px Manrope, sans-serif;cursor:pointer;opacity:{{ resetOp }};">Сбросить фильтры</button>
+        </div>
+      </aside>
+
+      <section aria-label="Товары" style="min-width:0;">
+        <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(40px,8vw,90px) 20px;border-radius:24px;border:1.5px dashed rgba(140,90,51,.45);background:rgba(251,245,234,.6);">
+            <span aria-hidden="true" style="display:block;background:url('{{ emptyJar }}') center/contain no-repeat;width:120px;height:150px;"></span>
+            <h2 style="margin:0;font-family:Prata, serif;font-weight:400;font-size:clamp(26px,3vw,34px);">Такой банки на полках нет</h2>
+            <p style="margin:0;max-width:420px;line-height:1.6;color:#5B3A1F;">Попробуйте ослабить фильтры или поискать по вкусу: «цитрус», «дым», «сладкий».</p>
+            <button type="button" onClick="{{ reset }}" style="margin-top:6px;height:52px;padding:0 28px;border:0;border-radius:999px;background:linear-gradient(135deg,#E9A13B,#C2452D);color:#2A1A10;font:800 16px Manrope, sans-serif;cursor:pointer;">Сбросить фильтры</button>
+          </div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px;">
+          <sc-for list="{{ visible }}" as="p" hint-placeholder-count="12">
+            <div key="{{ p.id }}" style="animation:sdRise .5s cubic-bezier(.2,.8,.2,1) both;"><dc-import name="ProductCard" p="{{ p }}" on-open="{{ openQV }}" hint-size="100%,470px"></dc-import></div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:36px;">
+            <button type="button" onClick="{{ more }}" style="height:56px;padding:0 32px;border-radius:999px;border:1.5px solid #2A1A10;background:#FBF5EA;color:#2A1A10;font:800 16px Manrope, sans-serif;cursor:pointer;transition:background .2s,color .2s;" style-hover="background:#2A1A10;color:#F6EEDF;">Показать ещё {{ nextCount }}</button>
+            <span style="font-size:14px;color:#6B4426;">Показано {{ shown }} из {{ found }}</span>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </div>
+</main>
+
+<sc-if value="{{ hasQV }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeQV }}" style="position:fixed;inset:0;z-index:80;background:rgba(42,26,16,.6);backdrop-filter:blur(3px);display:grid;place-items:center;padding:clamp(10px,3vw,32px);overflow-y:auto;animation:sdFade .25s both;">
+    <div ref="{{ qvRef }}" onClick="{{ stop }}" role="dialog" aria-modal="true" aria-labelledby="qv-title" style="position:relative;width:min(980px,100%);max-height:calc(100dvh - 20px);overflow-y:auto;border-radius:28px;background:#F6EEDF;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));animation:sdPop .35s cubic-bezier(.2,.8,.2,1) both;">
+      <button ref="{{ qvCloseRef }}" type="button" onClick="{{ closeQV }}" aria-label="Закрыть" style="position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(140,90,51,.35);background:#FBF5EA;cursor:pointer;font-size:24px;line-height:1;color:#2A1A10;">×</button>
+      <div style="position:relative;min-height:320px;display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 70%,{{ qv.tint }},{{ qv.tint2 }});">
+        <span role="img" aria-label="{{ qv.jarAlt }}" style="display:block;background:url('{{ qv.p.jar }}') center/contain no-repeat;aspect-ratio:4/5;width:min(220px,55%);filter:drop-shadow(0 24px 24px rgba(42,26,16,.35));"></span>
+        <sc-if value="{{ qv.hasBadge }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute;top:22px;left:22px;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#FCF6EA;border:2px solid {{ qv.badgeColor }};box-shadow:inset 0 0 0 4px #FCF6EA,inset 0 0 0 5.5px {{ qv.badgeColor }};color:{{ qv.badgeColor }};font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-10deg);">{{ qv.p.badge }}</span>
+        </sc-if>
+      </div>
+      <div style="padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:14px;">
+        <p style="margin:0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8C5A33;">{{ qv.p.catName }} · {{ qv.p.country }}</p>
+        <h2 id="qv-title" style="margin:0;padding-right:40px;font-family:Prata, serif;font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.05;">{{ qv.p.name }}</h2>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:14px;font-weight:700;color:#5B3A1F;">
+          <span><span style="color:#C2452D;">★</span> {{ qv.p.rating }} · {{ qv.reviewsLabel }}</span>
+          <span role="img" aria-label="{{ qv.heatLabel }}" style="display:flex;align-items:center;gap:2px;"><sc-for list="{{ qv.heatIcons }}" as="h" hint-placeholder-count="5"><span aria-hidden="true" style="display:block;background:url('{{ h }}') center/contain no-repeat;width:18px;height:18px;"></span></sc-for><span style="margin-left:6px;">{{ qv.heatName }}</span></span>
+        </div>
+        <p style="margin:0;font-size:17px;line-height:1.6;">{{ qv.p.desc }}</p>
+        <div style="padding:14px 16px;border-radius:14px;background:#EEDDBB;border:1px solid rgba(140,90,51,.3);">
+          <p style="margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7A4A22;">Как использовать</p>
+          <p style="margin:0;font-size:15px;line-height:1.55;">{{ qv.p.use }}</p>
+        </div>
+        <div role="radiogroup" aria-label="Фасовка" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <sc-for list="{{ qv.sizes }}" as="s" hint-placeholder-count="3">
+            <button type="button" role="radio" aria-checked="{{ s.checked }}" onClick="{{ s.pick }}" style="padding:10px 6px;border-radius:14px;cursor:pointer;background:{{ s.bg }};border:1.5px solid {{ s.border }};color:#2A1A10;font-family:Manrope, sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;">
+              <span style="font-weight:800;font-size:15px;">{{ s.label }}</span><span style="font-size:13px;color:#5B3A1F;">{{ s.price }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px;">
+          <div role="group" aria-label="Количество" style="display:inline-flex;align-items:center;height:52px;border:1.5px solid rgba(140,90,51,.4);border-radius:999px;background:#FBF5EA;">
+            <button type="button" onClick="{{ qv.dec }}" aria-label="Меньше" style="width:46px;height:50px;border:0;background:none;cursor:pointer;font-size:20px;color:#2A1A10;">−</button>
+            <span aria-live="polite" style="min-width:28px;text-align:center;font-weight:800;">{{ qv.qty }}</span>
+            <button type="button" onClick="{{ qv.inc }}" aria-label="Больше" style="width:46px;height:50px;border:0;background:none;cursor:pointer;font-size:20px;color:#2A1A10;">+</button>
+          </div>
+          <button type="button" onClick="{{ qv.add }}" style="flex:1;min-width:200px;height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#E9A13B,#C2452D);color:#2A1A10;font:800 16px Manrope, sans-serif;cursor:pointer;box-shadow:0 12px 24px -12px rgba(194,69,45,.9);">В корзину · {{ qv.total }}</button>
+        </div>
+        <a href="{{ qv.shelfHref }}" onClick="{{ qv.toShelf }}" style="align-self:flex-start;font-weight:700;font-size:14px;text-underline-offset:4px;">Ещё с полки «{{ qv.p.catName }}» →</a>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<dc-import name="Footer" hint-size="100%,380px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = Object.assign({ ready: !!window.SD, limit: 12, qvSize: 50, qvQty: 1, filtersOpen: false, narrow: window.innerWidth < 960 }, this.readUrl());
+
+  readUrl() {
+    const u = new URLSearchParams(location.search);
+    const list = k => (u.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
+    const num = k => { const v = parseInt(u.get(k), 10); return isNaN(v) ? null : v; };
+    const sorts = ['popular', 'price-asc', 'price-desc', 'rating', 'name'];
+    return {
+      q: u.get('q') || '', cats: list('cat'), heats: list('heat').map(Number).filter(n => n >= 0 && n <= 5),
+      country: u.get('country') || '', pmin: num('pmin'), pmax: num('pmax'), badges: list('badge'),
+      sort: sorts.includes(u.get('sort')) ? u.get('sort') : 'popular', qv: u.get('open') || null
+    };
+  }
+  writeUrl() {
+    const s = this.state, u = new URLSearchParams();
+    if (s.q.trim()) u.set('q', s.q.trim());
+    if (s.cats.length) u.set('cat', s.cats.join(','));
+    if (s.heats.length) u.set('heat', s.heats.join(','));
+    if (s.country) u.set('country', s.country);
+    if (s.pmin != null) u.set('pmin', s.pmin);
+    if (s.pmax != null) u.set('pmax', s.pmax);
+    if (s.badges.length) u.set('badge', s.badges.join(','));
+    if (s.sort !== 'popular') u.set('sort', s.sort);
+    if (s.qv) u.set('open', s.qv);
+    const qs = u.toString(), next = location.pathname + (qs ? '?' + qs : '') + location.hash;
+    if (next !== location.pathname + location.search + location.hash) { try { history.replaceState(history.state, '', next); } catch (e) { } }
+  }
+
+  componentDidMount() {
+    if (!window.SD) {
+      this._onReady = () => this.setState({ ready: true });
+      window.addEventListener('sd:ready', this._onReady);
+      this._iv = setInterval(() => { if (window.SD) { clearInterval(this._iv); this.setState({ ready: true }); } }, 60);
+    }
+    this._onResize = () => { const n = window.innerWidth < 960; if (n !== this.state.narrow) this.setState({ narrow: n, filtersOpen: false }); };
+    this._onKey = e => this.onKey(e);
+    window.addEventListener('resize', this._onResize);
+    document.addEventListener('keydown', this._onKey);
+    this._pQv = this.state.qv; this._pFO = false;
+    if (this.state.qv) this.lockFor(true);
+  }
+  componentWillUnmount() {
+    clearInterval(this._iv);
+    if (this._onReady) window.removeEventListener('sd:ready', this._onReady);
+    window.removeEventListener('resize', this._onResize);
+    document.removeEventListener('keydown', this._onKey);
+    document.body.style.overflow = '';
+  }
+  componentDidUpdate() {
+    this.writeUrl();
+    const ps = { qv: this._pQv === undefined ? this.state.qv : this._pQv, filtersOpen: !!this._pFO };
+    this._pQv = this.state.qv; this._pFO = this.state.filtersOpen;
+    if (ps.qv !== this.state.qv) this.lockFor(!!this.state.qv);
+    if (ps.filtersOpen !== this.state.filtersOpen) {
+      document.body.style.overflow = this.state.filtersOpen ? 'hidden' : '';
+      if (this.state.filtersOpen) setTimeout(() => { const b = this._sb && this._sb.querySelector('button'); if (b) b.focus(); }, 60);
+      else if (this._fPrev) this._fPrev.focus();
+    }
+  }
+  lockFor(on) {
+    document.body.style.overflow = on ? 'hidden' : '';
+    if (on) setTimeout(() => this._qvClose && this._qvClose.focus(), 60);
+    else if (this._qvPrev && this._qvPrev.focus) this._qvPrev.focus();
+  }
+  cartOpen() { return !!document.querySelector('aside[aria-label="Корзина"][aria-hidden="false"]'); }
+  trap(e, root) {
+    const f = [...root.querySelectorAll('button:not([disabled]),a[href],input,select,textarea')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (!root.contains(a)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+  onKey(e) {
+    if (this.cartOpen()) return;
+    if (this.state.qv) {
+      if (e.key === 'Escape') { e.preventDefault(); this.setState({ qv: null }); }
+      else if (e.key === 'Tab' && this._qv) this.trap(e, this._qv);
+    } else if (this.state.filtersOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); this.setState({ filtersOpen: false }); }
+      else if (e.key === 'Tab' && this._sb) this.trap(e, this._sb);
+    }
+  }
+  set(patch) { this.setState(Object.assign({ limit: 12 }, patch)); }
+  toggleIn(key, v) { const arr = this.state[key]; this.set({ [key]: arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v] }); }
+
+  renderVals() {
+    const SD = window.SD;
+    const s = this.state;
+    const narrow = s.narrow;
+    const sbBase = { display: 'flex', flexDirection: 'column', background: '#FBF5EA', border: '1px solid rgba(140,90,51,.25)', padding: '22px 20px', fontFamily: 'Manrope, sans-serif' };
+    const sbStyle = narrow
+      ? Object.assign({}, sbBase, { position: 'fixed', top: 0, left: 0, bottom: 0, width: 'min(380px,90vw)', zIndex: 95, overflowY: 'auto', borderRadius: '0 24px 24px 0', boxShadow: '24px 0 60px -20px rgba(42,26,16,.6)', transform: s.filtersOpen ? 'none' : 'translateX(-105%)', visibility: s.filtersOpen ? 'visible' : 'hidden', transition: 'transform .4s cubic-bezier(.2,.8,.2,1), visibility .4s' })
+      : Object.assign({}, sbBase, { position: 'sticky', top: 92, maxHeight: 'calc(100vh - 108px)', overflowY: 'auto', borderRadius: 22, boxShadow: '0 16px 30px -26px rgba(90,50,20,.8)' });
+    const base = {
+      narrow, sbStyle, layoutCols: narrow ? 'minmax(0,1fr)' : '280px minmax(0,1fr)',
+      drawerBackdrop: narrow && s.filtersOpen, filtersAria: String(s.filtersOpen),
+      sbRef: el => { this._sb = el; }, qvRef: el => { this._qv = el; }, qvCloseRef: el => { this._qvClose = el; },
+      openFilters: e => { this._fPrev = e.currentTarget; this.setState({ filtersOpen: true }); }, closeFilters: () => this.setState({ filtersOpen: false }),
+      q: s.q, hasQ: !!s.q, onQ: e => this.set({ q: e.target.value }), clearQ: () => this.set({ q: '' }),
+      sort: s.sort, onSort: e => this.set({ sort: e.target.value }), country: s.country, onCountry: e => this.set({ country: e.target.value }),
+      stop: e => e.stopPropagation(), closeQV: () => this.setState({ qv: null })
+    };
+    if (!SD) return Object.assign(base, { catChips: [], heatChips: [], badgeChips: [], countries: [], visible: [], qv: { p: {}, sizes: [], heatIcons: [] }, found: '…' });
+
+    const P = SD.PRODUCTS;
+    const prices = P.map(p => p.price), MIN = Math.min(...prices), MAX = Math.max(...prices);
+    const toPrice = t => t <= 0 ? MIN : t >= 1000 ? MAX : Math.round((MIN + (MAX - MIN) * Math.pow(t / 1000, 3)) / 10) * 10;
+    const toT = p => Math.round(Math.cbrt(Math.max(0, Math.min(1, (p - MIN) / (MAX - MIN)))) * 1000);
+    const lo = s.pmin != null ? Math.max(MIN, s.pmin) : MIN, hi = s.pmax != null ? Math.min(MAX, s.pmax) : MAX;
+    const tLo = toT(lo), tHi = toT(hi);
+
+    const norm = t => t.toLowerCase().replace(/ё/g, 'е');
+    const words = norm(s.q).split(/\s+/).filter(Boolean);
+    const list = P.filter(p => {
+      if (words.length) { const h = norm(p.search); if (!words.every(w => h.includes(w))) return false; }
+      if (s.cats.length && !s.cats.includes(p.cat)) return false;
+      if (s.heats.length && !s.heats.includes(p.heat)) return false;
+      if (s.country && p.country !== s.country) return false;
+      if (p.price < lo || p.price > hi) return false;
+      if (s.badges.length && !s.badges.includes(p.badge)) return false;
+      return true;
+    });
+    const sorters = { popular: (a, b) => b.pop - a.pop, 'price-asc': (a, b) => a.price - b.price, 'price-desc': (a, b) => b.price - a.price, rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, name: (a, b) => a.name.localeCompare(b.name, 'ru') };
+    list.sort(sorters[s.sort]);
+    const visible = list.slice(0, s.limit);
+    const activeCount = (words.length ? 1 : 0) + s.cats.length + s.heats.length + (s.country ? 1 : 0) + (s.pmin != null || s.pmax != null ? 1 : 0) + s.badges.length;
+    const countries = [...new Set(P.map(p => p.country))].sort((a, b) => a.localeCompare(b, 'ru')).map(n => ({ name: n, label: `${n} (${P.filter(p => p.country === n).length})` }));
+
+    const chip = on => ({ fg: on ? '#F6EEDF' : '#2A1A10', bg: on ? '#2A1A10' : '#FBF5EA', border: on ? '#2A1A10' : 'rgba(140,90,51,.35)' });
+    const catChips = [Object.assign({ name: 'Все полки', count: P.length, icon: SD.ART.bowl, pressed: String(!s.cats.length), toggle: () => this.set({ cats: [] }) }, chip(!s.cats.length))]
+      .concat(SD.CATEGORIES.map(c => Object.assign({ name: c.name, count: c.count, icon: c.icon, pressed: String(s.cats.includes(c.id)), toggle: () => this.toggleIn('cats', c.id) }, chip(s.cats.includes(c.id)))));
+    const heatChips = SD.HEAT.map((h, i) => Object.assign({ n: i, title: h.name, aria: `Острота ${i} — ${h.name}`, pressed: String(s.heats.includes(i)), dot: h.color, toggle: () => this.toggleIn('heats', i) }, chip(s.heats.includes(i))));
+    const badgeChips = ['хит', 'новинка', 'редкость'].map(b => { const on = s.badges.includes(b), c = SD.BADGE_COLOR[b]; return { name: b, pressed: String(on), fg: on ? '#FBF5EA' : c, bg: on ? c : 'transparent', border: c, toggle: () => this.toggleIn('badges', b) }; });
+
+    let qv = { p: {}, sizes: [], heatIcons: [] };
+    const qp = s.qv && SD.byId[s.qv];
+    if (qp) {
+      const unit = SD.price(qp, s.qvSize);
+      qv = {
+        p: qp, tint: SD.mix(qp.color, 0.55), tint2: SD.mix(qp.color, 0.85), jarAlt: 'Банка: ' + qp.name,
+        hasBadge: !!qp.badge, badgeColor: SD.BADGE_COLOR[qp.badge] || '#8C5A33',
+        reviewsLabel: qp.reviews + ' ' + SD.plural(qp.reviews, ['отзыв', 'отзыва', 'отзывов']),
+        heatIcons: [1, 2, 3, 4, 5].map(i => i <= qp.heat ? SD.ART.chiliOn : SD.ART.chiliOff),
+        heatLabel: `Острота ${qp.heat} из 5`, heatName: SD.HEAT[qp.heat].name,
+        sizes: SD.SIZES.map(z => ({ label: z + ' г', price: SD.fmt(SD.price(qp, z)), checked: String(z === s.qvSize), bg: z === s.qvSize ? '#FBF5EA' : 'transparent', border: z === s.qvSize ? '#C2452D' : 'rgba(140,90,51,.35)', pick: () => this.setState({ qvSize: z }) })),
+        qty: s.qvQty, inc: () => this.setState(x => ({ qvQty: Math.min(99, x.qvQty + 1) })), dec: () => this.setState(x => ({ qvQty: Math.max(1, x.qvQty - 1) })),
+        total: SD.fmt(unit * s.qvQty),
+        add: e => SD.cart.add(qp.id, s.qvSize, s.qvQty, e.currentTarget),
+        shelfHref: 'catalog.dc.html?cat=' + qp.cat,
+        toShelf: e => { e.preventDefault(); this.set({ qv: null, cats: [qp.cat], q: '', heats: [], country: '', pmin: null, pmax: null, badges: [] }); window.scrollTo({ top: 0 }); }
+      };
+    }
+
+    return Object.assign(base, {
+      catChips, heatChips, badgeChips, countries,
+      priceText: `${SD.fmt(lo)} — ${SD.fmt(hi)}`, loText: SD.fmt(lo), hiText: SD.fmt(hi),
+      tLo, tHi, fillL: (tLo / 10) + '%', fillR: (100 - tHi / 10) + '%',
+      onLo: e => { const t = Math.min(+e.target.value, tHi - 20); const p = toPrice(t); this.set({ pmin: p <= MIN ? null : p }); },
+      onHi: e => { const t = Math.max(+e.target.value, tLo + 20); const p = toPrice(t); this.set({ pmax: p >= MAX ? null : p }); },
+      found: list.length, isEmpty: list.length === 0, visible, shown: visible.length,
+      hasMore: list.length > s.limit, nextCount: Math.min(12, list.length - s.limit), more: () => this.setState(x => ({ limit: x.limit + 12 })),
+      activeCount, hasActive: activeCount > 0, noActive: activeCount === 0, resetOp: activeCount ? 1 : 0.45,
+      reset: () => this.set({ q: '', cats: [], heats: [], country: '', pmin: null, pmax: null, badges: [], sort: 'popular' }),
+      emptyJar: SD.ART.emptyJar,
+      openQV: p => { this._qvPrev = document.activeElement; this.setState({ qv: p.id, qvSize: 50, qvQty: 1 }); },
+      hasQV: !!qp, qv
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта стран происхождения — Шафран и Дым</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+<script src="data.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; font-family: Manrope, system-ui, sans-serif; color: #2A1A10; overflow: hidden; }
+  #wrap { position: relative; width: 100%; height: 100%; }
+  svg { width: 100%; height: 100%; display: block; }
+  .country { fill: #E8D6B3; stroke: #F6EEDF; stroke-width: .6; }
+  .country.on { fill: #E9A13B; }
+  .grat { fill: none; stroke: #8C5A33; stroke-opacity: .12; stroke-width: .5; }
+  .sphere { fill: rgba(251,245,234,.55); stroke: #8C5A33; stroke-opacity: .35; stroke-width: 1; }
+  .pt { cursor: pointer; outline: none; }
+  .pt .dot { fill: #C2452D; stroke: #FBF5EA; stroke-width: 1.6; transition: r .2s; }
+  .pt .ring { fill: none; stroke: #C2452D; stroke-width: 1.2; opacity: .7; transform-box: fill-box; transform-origin: center; animation: pulse 2.6s ease-out infinite; }
+  .pt:hover .dot, .pt:focus-visible .dot, .pt.active .dot { r: 7; fill: #2A1A10; }
+  .pt:focus-visible .ring { stroke: #2A1A10; stroke-width: 2.5; animation: none; opacity: 1; }
+  .label { font-size: 11.5px; font-weight: 800; fill: #2A1A10; paint-order: stroke; stroke: #F6EEDF; stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+  @keyframes pulse { from { transform: scale(1); opacity: .7; } to { transform: scale(3.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pt .ring { animation: none; opacity: 0; } }
+  #tip { position: absolute; z-index: 2; max-width: 260px; padding: 12px 14px; border-radius: 14px; background: #2A1A10; color: #F6EEDF; font-size: 13px; line-height: 1.45; box-shadow: 0 14px 30px -12px rgba(42,26,16,.7); pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
+  #tip.show { opacity: 1; transform: none; }
+  #tip b { display: block; font-size: 15px; color: #E9A13B; margin-bottom: 4px; }
+  #fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: #5B3A1F; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <svg id="map" viewBox="0 0 960 500" role="img" aria-label="Карта мира с 24 странами, откуда лавка закупает специи"></svg>
+  <div id="tip" role="status" aria-live="polite"></div>
+  <div id="fallback"></div>
+</div>
+<script>
+(function () {
+  const EN = { 'Мексика': 'Mexico', 'Гватемала': 'Guatemala', 'Ямайка': 'Jamaica', 'Бразилия': 'Brazil', 'Канада': 'Canada', 'Дания': 'Denmark', 'Франция': 'France', 'Испания': 'Spain', 'Венгрия': 'Hungary', 'Албания': 'Albania', 'Греция': 'Greece', 'Турция': 'Turkey', 'Грузия': 'Georgia', 'Ливан': 'Lebanon', 'Египет': 'Egypt', 'Марокко': 'Morocco', 'Иран': 'Iran', 'Индия': 'India', 'Шри-Ланка': 'Sri Lanka', 'Китай': 'China', 'Таиланд': 'Thailand', 'Вьетнам': 'Vietnam', 'Мадагаскар': 'Madagascar' };
+  const SD = window.SD;
+  const fb = document.getElementById('fallback');
+  if (!SD || !window.d3 || !window.topojson) {
+    fb.style.display = 'grid';
+    fb.textContent = 'Карта откроется при подключении к интернету. Мы закупаем специи в 24 странах: ' + (SD ? Object.keys(SD.COUNTRIES).join(', ') : '') + '.';
+    return;
+  }
+  const svg = d3.select('#map');
+  const tip = document.getElementById('tip');
+  const wrap = document.getElementById('wrap');
+  const proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [952, 492]], { type: 'Sphere' });
+  const path = d3.geoPath(proj);
+  const on = new Set(Object.keys(SD.COUNTRIES).map(k => EN[k]).filter(Boolean));
+  svg.append('path').attr('class', 'sphere').attr('d', path({ type: 'Sphere' }));
+  svg.append('path').attr('class', 'grat').attr('d', path(d3.geoGraticule10()));
+  const landG = svg.append('g');
+  const ptsG = svg.append('g');
+
+  const byCountry = {};
+  SD.PRODUCTS.forEach(p => { (byCountry[p.country] = byCountry[p.country] || []).push(p.name); });
+
+  function show(name, x, y) {
+    const list = byCountry[name] || [];
+    tip.innerHTML = '<b>' + name + '</b>' + list.join(', ');
+    const r = wrap.getBoundingClientRect();
+    const w = Math.min(260, r.width - 16);
+    let left = x + 14, top = y + 14;
+    if (left + w > r.width - 8) left = Math.max(8, x - w - 14);
+    if (top + 90 > r.height) top = Math.max(8, y - 100);
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    tip.classList.add('show');
+  }
+  const hide = () => { tip.classList.remove('show'); ptsG.selectAll('.pt').classed('active', false); };
+
+  Object.entries(SD.COUNTRIES).forEach(([name, [lon, lat, dx, dy, anchor]]) => {
+    const [x, y] = proj([lon, lat]);
+    const list = byCountry[name] || [];
+    const g = ptsG.append('g').attr('class', 'pt').attr('transform', `translate(${x},${y})`)
+      .attr('tabindex', 0).attr('role', 'button').attr('aria-label', name + ': ' + list.join(', '));
+    g.append('circle').attr('class', 'ring').attr('r', 5);
+    g.append('circle').attr('class', 'dot').attr('r', 5);
+    g.append('text').attr('class', 'label').attr('x', dx).attr('y', dy).attr('text-anchor', anchor).text(name);
+    const pos = () => { const b = svg.node().getBoundingClientRect(); const s = b.width / 960; return [x * s, y * s + (b.height - 500 * s) / 2]; };
+    g.on('mouseenter focus', () => { ptsG.selectAll('.pt').classed('active', false); g.classed('active', true); const [px, py] = pos(); show(name, px, py); })
+     .on('mouseleave blur', hide)
+     .on('click', (e) => { e.stopPropagation(); g.classed('active', true); const [px, py] = pos(); show(name, px, py); });
+  });
+  document.addEventListener('click', hide);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')
+    .then(r => r.json())
+    .then(topo => {
+      const feats = topojson.feature(topo, topo.objects.countries).features.filter(f => f.properties.name !== 'Antarctica');
+      landG.selectAll('path').data(feats).join('path')
+        .attr('class', d => 'country' + (on.has(d.properties.name) ? ' on' : ''))
+        .attr('d', path);
+    })
+    .catch(() => { fb.style.display = 'grid'; fb.style.placeItems = 'end center'; fb.textContent = 'Контуры стран не загрузились — точки показывают страны происхождения.'; });
+})();
+</script>
+</body>
+</html>
