@@ -1,8 +1,37 @@
+/* Палитра сайта «Шафран и Дым» поверх Bootstrap */
+:root {
+  --sd-ink: #2A1A10;
+  --sd-paper: #F6EEDF;
+  --sd-cream: #FBF5EA;
+  --sd-saffron: #E9A13B;
+  --sd-red: #C2452D;
+  --sd-brown: #8C5A33;
+  --bs-body-color: var(--sd-ink);
+  --bs-body-bg: var(--sd-paper);
+  --bs-link-color-rgb: 168, 56, 31;
+  --bs-link-hover-color-rgb: 194, 69, 45;
+}
 body {
-  padding: 50px;
-  font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+  font-family: Manrope, system-ui, sans-serif;
+  background: var(--sd-paper);
+  color: var(--sd-ink);
 }
-
-a {
-  color: #00B7FF;
+h1, h2, h3, h4, .navbar-brand {
+  font-family: Prata, Georgia, serif;
+  font-weight: 400;
 }
+h4 { font-size: 1.15rem; line-height: 1.6; }
+.btn-primary {
+  --bs-btn-bg: var(--sd-red);
+  --bs-btn-border-color: var(--sd-red);
+  --bs-btn-hover-bg: #A8381F;
+  --bs-btn-hover-border-color: #A8381F;
+  --bs-btn-active-bg: #8E2F1A;
+}
+.navbar {
+  background: var(--sd-cream);
+  border-bottom: 1px solid rgba(140, 90, 51, .2);
+}
+.navbar-brand span { color: var(--sd-red); }
+.nav-link { font-weight: 600; }
+img { max-width: 100%; height: auto; }
