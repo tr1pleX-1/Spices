@@ -23,5 +23,8 @@
                        value="Войти"/>
             </div>
         </div>
+        <% if(error) { %>
+            <div class="alert alert-danger col-sm-6"><%= error %></div>
+        <% } %>
     </form>
 </div>
